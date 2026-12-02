@@ -1,0 +1,36 @@
+;; The optimizing tier's first stage (`src/wasm/build.rs`), bodies that only compute,
+;; loops, `select`, `br_table`, `f64` arithmetic and comparisons, a trap. `tests/wasm_opt.rs`.
+(module
+  (func (export "sum") (param $n i32) (result i32)
+    (local $i i32) (local $s i32)
+    (block $done
+      (loop $l
+        (br_if $done (i32.ge_s (local.get $i) (local.get $n)))
+        (local.set $s (i32.add (local.get $s) (i32.mul (local.get $i) (local.get $i))))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $l)))
+    (local.get $s))
+  (func (export "pick") (param $a i32) (param $b i32) (param $c i32) (result i32)
+    (select (local.get $a) (local.get $b) (local.get $c)))
+  (func (export "sw") (param $x i32) (result i32)
+    (block $d (block $c (block $b (block $a
+      (br_table $a $b $c $d (local.get $x)))
+      (return (i32.const 10)))
+      (return (i32.const 20)))
+      (return (i32.const 30)))
+    (i32.const 40))
+  (func (export "hyp") (param $x f64) (param $y f64) (result f64)
+    (f64.sqrt (f64.add (f64.mul (local.get $x) (local.get $x)) (f64.mul (local.get $y) (local.get $y)))))
+  (func (export "fmin") (param $x f64) (param $y f64) (result f64)
+    (f64.min (local.get $x) (local.get $y)))
+  (func (export "cmp") (param $x f64) (param $y f64) (result i32)
+    (i32.add (i32.add (f64.lt (local.get $x) (local.get $y)) (i32.shl (f64.ne (local.get $x) (local.get $y)) (i32.const 1)))
+             (i32.shl (f64.ge (local.get $x) (local.get $y)) (i32.const 2))))
+  (func (export "trap") (param $x i32) (result i32)
+    (if (local.get $x) (then unreachable))
+    (i32.const 7))
+  (func (export "shifts") (param $x i32) (param $y i32) (result i32)
+    (i32.xor (i32.shr_u (local.get $x) (local.get $y)) (i32.shr_s (local.get $x) (local.get $y))))
+  (func (export "conv") (param $x i32) (result f64)
+    (f64.add (f64.convert_i32_u (local.get $x)) (f64.convert_i32_s (local.get $x))))
+)

@@ -1,0 +1,24 @@
+[package]
+name = "rockjumper_syntax"
+description = "Parser for the rockjumper JavaScript engine"
+version.workspace = true
+edition.workspace = true
+license = "MPL-2.0 AND Unicode-3.0"
+repository.workspace = true
+publish = true
+keywords = ["javascript", "ecmascript", "parser", "lexer", "ast"]
+categories = ["parser-implementations"]
+
+[features]
+cache = ["dep:wincode"]
+
+[dependencies]
+rustc-hash.workspace = true
+wincode = { workspace = true, features = ["derive"], optional = true }
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "frontbench"
+harness = false

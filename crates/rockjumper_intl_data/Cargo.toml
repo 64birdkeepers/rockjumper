@@ -1,0 +1,19 @@
+[package]
+name = "rockjumper_intl_data"
+description = "Intl data for the rockjumper JavaScript engine"
+version.workspace = true
+edition.workspace = true
+license = "MPL-2.0 AND Unicode-3.0 AND ICU AND BSD-2-Clause AND BSD-3-Clause AND NAIST-2003"
+repository.workspace = true
+publish = true
+keywords = ["javascript", "intl", "cldr", "unicode", "i18n"]
+categories = ["internationalization"]
+
+[features]
+locale-formats = []
+locale-names = []
+word-dictionaries = []
+han-collation = []
+
+[lints]
+workspace = true

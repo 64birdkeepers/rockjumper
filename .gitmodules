@@ -1,0 +1,13 @@
+[submodule "tests/test262-fyi/data"]
+	path = tests/test262-fyi/data
+	url = https://github.com/test262-fyi/data.git
+[submodule "tests/fuzzilli/fuzzilli"]
+	path = tests/fuzzilli/fuzzilli
+	url = https://github.com/googleprojectzero/fuzzilli.git
+	ignore = dirty
+[submodule "benches/jetstream/JetStream"]
+	path = benches/jetstream/JetStream
+	url = https://github.com/WebKit/JetStream.git
+[submodule "benches/zoo/javascript-zoo"]
+	path = benches/zoo/javascript-zoo
+	url = https://github.com/ivankra/javascript-zoo.git

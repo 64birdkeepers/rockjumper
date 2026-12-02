@@ -1,0 +1,34 @@
+name: Wasm
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: test262 commit
+        id: test262
+        run: echo "commit=$(sed -n 's/^# test262 //p' crates/rockjumper/tests/data/test262.baseline)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        with:
+          repository: tc39/test262
+          ref: ${{ steps.test262.outputs.commit }}
+          path: test262
+
+      - name: Toolchain
+        run: rustup toolchain install
+
+      - name: Wasm page
+        run: cargo run -p wasm
+        env:
+          TEST262_ROOT: ${{ github.workspace }}/test262
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wasm
+          path: target/wasm

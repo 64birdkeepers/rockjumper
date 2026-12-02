@@ -1,0 +1,2 @@
+**/src/generated/** linguist-generated=true
+crates/rockjumper_cli/src/generated.rs linguist-generated=true

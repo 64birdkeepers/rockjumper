@@ -1,0 +1,11 @@
+(module
+  (memory (export "mem") 1 4)
+  (func (export "load") (param i32) (result i32) (i32.load (local.get 0)))
+  (func (export "load_far") (param i32) (result i64) (i64.load offset=4294967295 (local.get 0)))
+  (func (export "store") (param i32 i32) (i32.store (local.get 0) (local.get 1)))
+  (func (export "grow") (param i32) (result i32) (memory.grow (local.get 0)))
+  (func (export "sum") (param i32) (result i32) (local $i i32) (local $s i32)
+    (loop $l (local.set $s (i32.add (local.get $s) (i32.load8_u (local.get $i))))
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))
+      (br_if $l (i32.lt_u (local.get $i) (local.get 0))))
+    (local.get $s)))

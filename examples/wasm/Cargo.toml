@@ -1,0 +1,21 @@
+[package]
+name = "wasm"
+description = "The rockjumper engine in a page, a shell with a debugger and test262"
+version.workspace = true
+edition.workspace = true
+license = "MPL-2.0 AND MIT"
+repository.workspace = true
+publish = false
+
+[lib]
+name = "rockjumper_wasm"
+crate-type = ["cdylib"]
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+rockjumper = { workspace = true, features = ["intl-data"] }
+
+[dependencies]
+miniz_oxide.workspace = true
+
+[lints]
+workspace = true

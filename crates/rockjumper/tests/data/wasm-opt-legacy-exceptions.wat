@@ -1,0 +1,40 @@
+;; The optimizing tier's legacy exceptions (`tests/wasm_opt/cases.rs`), `try`/`catch`/`catch_all`,
+;; `rethrow` from a clause, `delegate`. Built with `wat2wasm`.
+(module
+  (import "js" "boom" (func $boom (param i32) (result i32)))
+  (tag $e (param i32))
+  (tag $f (param f64 externref))
+  (func $thrower (param $k i32) (result i32)
+    (if (i32.eq (local.get $k) (i32.const 1)) (then (throw $e (i32.const 11))))
+    (if (i32.eq (local.get $k) (i32.const 2)) (then (throw $f (f64.const 0.5) (ref.null extern))))
+    (i32.mul (local.get $k) (i32.const 2)))
+  (func (export "catch") (param $k i32) (result i32)
+    (local $a i32)
+    (local.set $a (i32.const 1000))
+    (try (result i32)
+      (do (local.set $a (i32.const 2000)) (call $thrower (local.get $k)))
+      (catch $e (i32.add (local.get $a)))
+      (catch $f (drop) (drop) (i32.const -2))))
+  ;; rethrow from inside a catch, the outer try takes it
+  (func (export "rethrow") (param $k i32) (result i32)
+    (try (result i32)
+      (do
+        (try (result i32)
+          (do (call $thrower (local.get $k)))
+          (catch_all (rethrow 0))))
+      (catch $e)
+      (catch_all (i32.const -9))))
+  ;; delegate, the inner region hands over to the outer one
+  (func (export "delegate") (param $k i32) (result i32)
+    (try $outer (result i32)
+      (do
+        (try (result i32)
+          (do (call $thrower (local.get $k)))
+          (delegate $outer)))
+      (catch $e (drop) (i32.const 1))
+      (catch_all (i32.const 2))))
+  (func (export "js") (param $k i32) (result i32)
+    (try (result i32)
+      (do (call $boom (local.get $k)))
+      (catch_all (i32.const -100))))
+)

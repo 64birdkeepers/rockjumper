@@ -1,0 +1,48 @@
+;; Calls out to JavaScript from compiled code, ten arguments of every kind, answers converted back
+;; and throws passed through.
+(module
+  (type $many_t (func (param i32 i64 i32 f64 i32 i64 i32 i32 i32 i64) (result f64)))
+  (import "env" "wide" (func $wide (param i32 i64 f32 f64 externref i32 i32 i32 i32 f64) (result f64)))
+  (import "env" "big" (func $big (param i32) (result i64)))
+  (import "env" "ref" (func $ref (param i32) (result externref)))
+  (table 1 funcref)
+  (elem (i32.const 0) $many)
+  (func (export "wide") (param $i i32) (param $r externref) (result f64)
+    (call $wide (local.get $i) (i64.const -9007199254740993) (f32.const 1.5) (f64.const 0.25) (local.get $r)
+                (i32.const 1) (i32.const -2) (i32.const 3) (i32.const 2147483647) (f64.const -0)))
+  (func (export "sum") (param $n i32) (param $r externref) (result f64)
+    (local $s f64)
+    (loop $l
+      (local.set $s (f64.add (local.get $s)
+        (call $wide (local.get $n) (i64.extend_i32_s (local.get $n)) (f32.const 0.5) (f64.const 1) (local.get $r)
+                    (i32.const 1) (i32.const 1) (i32.const 1) (i32.const 1) (f64.const 1))))
+      (local.set $n (i32.sub (local.get $n) (i32.const 1)))
+      (br_if $l (i32.gt_s (local.get $n) (i32.const 0))))
+    (local.get $s))
+  (func (export "big") (param $i i32) (result i64) (call $big (local.get $i)))
+  (func (export "ref") (param $i i32) (result externref) (call $ref (local.get $i)))
+  (func $many (export "many") (type $many_t)
+    (if (result f64) (i32.gt_s (local.get 0) (i32.const 0))
+      (then
+        (f64.add (f64.const 1000)
+          (call $many (i32.sub (local.get 0) (i32.const 1)) (local.get 1) (local.get 2) (local.get 3) (local.get 4)
+                      (local.get 5) (local.get 6) (local.get 7) (local.get 8) (local.get 9))))
+      (else
+        (f64.add (f64.add (f64.add (f64.add (f64.add
+          (f64.convert_i32_s (local.get 0))
+          (f64.mul (f64.convert_i64_s (local.get 1)) (f64.const 2)))
+          (f64.add (f64.mul (f64.convert_i32_s (local.get 2)) (f64.const 3)) (f64.mul (local.get 3) (f64.const 4))))
+          (f64.add (f64.mul (f64.convert_i32_s (local.get 4)) (f64.const 5)) (f64.mul (f64.convert_i64_s (local.get 5)) (f64.const 6))))
+          (f64.add (f64.mul (f64.convert_i32_s (local.get 6)) (f64.const 7)) (f64.mul (f64.convert_i32_s (local.get 7)) (f64.const 8))))
+          (f64.add (f64.mul (f64.convert_i32_s (local.get 8)) (f64.const 9)) (f64.mul (f64.convert_i64_s (local.get 9)) (f64.const 10)))))))
+  (func (export "many_through") (param $x i32) (param $k i32) (result f64)
+    (f64.add
+      (call $many (local.get $x) (i64.const -5) (i32.const 3) (f64.const 0.5) (local.get $x) (i64.const 4294967296)
+                  (i32.const -1) (i32.const 7) (local.get $x) (i64.const 11))
+      (call_indirect (type $many_t) (i32.const 0) (i64.const 2) (i32.const -3) (f64.const 1.5) (i32.const 5) (i64.const -6)
+                     (i32.const 7) (i32.const 8) (local.get $x) (i64.const 10) (local.get $k))))
+  (func (export "many32") (param i32 i32 i32 i32 i32 i32 i32 i32) (result i32)
+    (i32.add (i32.add (i32.add (local.get 0) (i32.mul (local.get 1) (i32.const 2)))
+                      (i32.add (i32.mul (local.get 2) (i32.const 3)) (i32.mul (local.get 3) (i32.const 4))))
+             (i32.add (i32.add (i32.mul (local.get 4) (i32.const 5)) (i32.mul (local.get 5) (i32.const 6)))
+                      (i32.add (i32.mul (local.get 6) (i32.const 7)) (i32.mul (local.get 7) (i32.const 8)))))))

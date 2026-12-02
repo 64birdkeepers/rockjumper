@@ -1,0 +1,227 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "examples/*"]
+
+[workspace.package]
+license = "MPL-2.0"
+version = "0.27.6"
+edition = "2024"
+repository = "https://github.com/64birdkeepers/rockjumper"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+ambiguous_negative_literals = "warn"
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "warn"
+unreachable_pub = "warn"
+unused_lifetimes = "warn"
+single_use_lifetimes = "warn"
+redundant_lifetimes = "warn"
+unused_qualifications = "warn"
+redundant_imports = "warn"
+unused_import_braces = "warn"
+unused_macro_rules = "warn"
+meta_variable_misuse = "warn"
+explicit_outlives_requirements = "warn"
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+unit_bindings = "warn"
+missing_debug_implementations = "warn"
+variant_size_differences = "warn"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rockjumper_small_cage)'] }
+
+[workspace.lints.clippy]
+cargo = { level = "warn", priority = -1 }
+complexity = { level = "warn", priority = -1 }
+correctness = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
+style = { level = "warn", priority = -1 }
+suspicious = { level = "warn", priority = -1 }
+
+as_pointer_underscore = "warn"
+assertions_on_result_states = "warn"
+clone_on_ref_ptr = "warn"
+deref_by_slicing = "warn"
+disallowed_script_idents = "warn"
+empty_enum_variants_with_brackets = "warn"
+if_then_some_else_none = "warn"
+map_err_ignore = "warn"
+renamed_function_params = "warn"
+semicolon_outside_block = "warn"
+string_add = "warn"
+unneeded_field_pattern = "warn"
+unwrap_used = "warn"
+too_long_first_doc_paragraph = "warn"
+multiple_unsafe_ops_per_block = "warn"
+missing_assert_message = "warn"
+let_underscore_must_use = "warn"
+print_stderr = "warn"
+print_stdout = "warn"
+mod_module_files = "warn"
+undocumented_unsafe_blocks = "warn"
+unnecessary_safety_comment = "warn"
+unnecessary_safety_doc = "warn"
+cast_ptr_alignment = "warn"
+ptr_as_ptr = "warn"
+ptr_cast_constness = "warn"
+borrow_as_ptr = "warn"
+ref_as_ptr = "warn"
+as_ptr_cast_mut = "warn"
+transmute_ptr_to_ptr = "warn"
+transmute_undefined_repr = "warn"
+fn_to_numeric_cast_any = "warn"
+
+trivially_copy_pass_by_ref = "warn"
+large_types_passed_by_value = "warn"
+needless_pass_by_value = "warn"
+needless_pass_by_ref_mut = "warn"
+redundant_clone = "warn"
+implicit_clone = "warn"
+assigning_clones = "warn"
+inefficient_to_string = "warn"
+unnecessary_box_returns = "warn"
+needless_collect = "warn"
+or_fun_call = "warn"
+format_push_string = "warn"
+format_collect = "warn"
+unnecessary_join = "warn"
+manual_string_new = "warn"
+string_lit_as_bytes = "warn"
+cloned_instead_of_copied = "warn"
+iter_with_drain = "warn"
+clear_with_drain = "warn"
+set_contains_or_insert = "warn"
+iter_on_single_items = "warn"
+iter_on_empty_collections = "warn"
+read_zero_byte_vec = "warn"
+stable_sort_primitive = "warn"
+naive_bytecount = "warn"
+linkedlist = "warn"
+rc_buffer = "warn"
+mutex_integer = "warn"
+large_stack_arrays = "warn"
+large_unopt_stack_frames = "warn"
+unnecessary_struct_initialization = "warn"
+trait_duplication_in_bounds = "warn"
+type_repetition_in_bounds = "warn"
+
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+unused_self = "warn"
+unnecessary_wraps = "warn"
+unused_async = "warn"
+unused_peekable = "warn"
+unused_result_ok = "warn"
+collection_is_never_read = "warn"
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+empty_drop = "warn"
+used_underscore_binding = "warn"
+used_underscore_items = "warn"
+
+semicolon_if_nothing_returned = "warn"
+uninlined_format_args = "warn"
+explicit_iter_loop = "warn"
+explicit_into_iter_loop = "warn"
+manual_let_else = "warn"
+map_unwrap_or = "warn"
+return_self_not_must_use = "warn"
+redundant_else = "warn"
+needless_continue = "warn"
+redundant_closure_for_method_calls = "warn"
+useless_let_if_seq = "warn"
+branches_sharing_code = "warn"
+cast_lossless = "warn"
+checked_conversions = "warn"
+bool_to_int_with_if = "warn"
+unnested_or_patterns = "warn"
+match_wildcard_for_single_variants = "warn"
+manual_assert = "warn"
+ref_option = "warn"
+ref_option_ref = "warn"
+option_as_ref_cloned = "warn"
+flat_map_option = "warn"
+filter_map_next = "warn"
+iter_filter_is_some = "warn"
+iter_filter_is_ok = "warn"
+manual_is_variant_and = "warn"
+index_refutable_slice = "warn"
+needless_bitwise_bool = "warn"
+mixed_read_write_in_expression = "warn"
+same_functions_in_if_condition = "warn"
+empty_structs_with_brackets = "warn"
+redundant_type_annotations = "warn"
+zero_sized_map_values = "warn"
+should_panic_without_expect = "warn"
+debug_assert_with_mut_call = "warn"
+path_buf_push_overwrite = "warn"
+literal_string_with_formatting_args = "warn"
+no_mangle_with_rust_abi = "warn"
+
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_precision_loss = "allow"
+cast_sign_loss = "allow"
+decimal_bitwise_operands = "allow"
+float_cmp = "allow"
+inline_always = "allow"
+many_single_char_names = "allow"
+match_same_arms = "allow"
+multiple_crate_versions = "allow"
+option_option = "allow"
+range_plus_one = "allow"
+similar_names = "allow"
+struct_excessive_bools = "allow"
+verbose_bit_mask = "allow"
+too_many_lines = "allow"
+
+[workspace.dependencies]
+rockjumper = { path = "crates/rockjumper", version = "0.27.6", default-features = false }
+rockjumper_intl_data = { path = "crates/rockjumper_intl_data", version = "0.27.6" }
+rockjumper_jit = { path = "crates/rockjumper_jit", version = "0.27.6" }
+rockjumper_syntax = { path = "crates/rockjumper_syntax", version = "0.27.6" }
+
+cc = "1.12.0"
+libc = "0.2.191"
+libm = "0.2.16"
+libmimalloc-sys = { version = "0.1.49", default-features = false }
+miniz_oxide = "0.9.1"
+ryu-js = "1.0.4"
+rustc-demangle = "0.1"
+rustc-hash = "2.1"
+smallvec = "1.16.6"
+wincode = "0.6.3"
+windows-sys = "0.101.0"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+
+[profile.fast]
+inherits = "release"
+lto = false
+codegen-units = 256
+incremental = true
+
+[profile.bench]
+inherits = "release"
+
+[profile.test]
+opt-level = 2
+
+[profile.profiling]
+inherits = "release"
+debug = true
+
+[profile.dev]
+debug = "line-tables-only"
+lto = "off"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.dev.build-override]
+opt-level = 1

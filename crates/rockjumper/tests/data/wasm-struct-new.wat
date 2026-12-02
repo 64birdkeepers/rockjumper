@@ -1,0 +1,37 @@
+(module
+  (type $node (struct (field $v i32) (field $next (ref null $node)) (field $w f64) (field $b (mut i8))))
+  (type $pair (struct (field (ref null $node)) (field (ref null $node))))
+  (type $wide (struct (field i64) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field (ref null $node)) (field f64)))
+  (global $keep (mut (ref null $pair)) (ref.null $pair))
+  (func (export "lists") (param $rounds i32) (param $len i32) (result f64)
+    (local $i i32) (local $r i32) (local $head (ref null $node)) (local $sum f64)
+    (loop $outer
+      (local.set $head (ref.null $node))
+      (local.set $i (i32.const 0))
+      (loop $inner
+        (local.set $head (struct.new $node (local.get $i) (local.get $head) (f64.convert_i32_s (local.get $i)) (i32.const 3)))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br_if $inner (i32.lt_s (local.get $i) (local.get $len))))
+      (global.set $keep (struct.new $pair (local.get $head) (struct.new_default $node)))
+      (local.set $r (i32.add (local.get $r) (i32.const 1)))
+      (br_if $outer (i32.lt_s (local.get $r) (local.get $rounds))))
+    (local.set $head (struct.get $pair 0 (global.get $keep)))
+    (block $done
+      (loop $walk
+        (br_if $done (ref.is_null (local.get $head)))
+        (local.set $sum (f64.add (local.get $sum)
+          (f64.add (f64.convert_i32_s (i32.add (struct.get $node $v (local.get $head)) (struct.get_s $node $b (local.get $head))))
+                   (struct.get $node $w (local.get $head)))))
+        (local.set $head (struct.get $node $next (local.get $head)))
+        (br $walk)))
+    (local.get $sum))
+  (func (export "wide") (param $count i32) (result f64)
+    (local $i i32) (local $w (ref null $wide)) (local $sum f64) (local $n (ref null $node))
+    (loop $l
+      (local.set $n (struct.new $node (local.get $i) (ref.null $node) (f64.const 0) (i32.const 0)))
+      (local.set $w (struct.new $wide (i64.extend_i32_s (local.get $i)) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (local.get $n) (f64.const 0.5)))
+      (local.set $sum (f64.add (local.get $sum) (f64.add (f64.convert_i64_s (struct.get $wide 0 (local.get $w))) (struct.get $wide 41 (local.get $w)))))
+      (local.set $sum (f64.add (local.get $sum) (f64.convert_i32_s (struct.get $node 0 (ref.as_non_null (struct.get $wide 40 (local.get $w)))))))
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))
+      (br_if $l (i32.lt_s (local.get $i) (local.get $count))))
+    (local.get $sum)))

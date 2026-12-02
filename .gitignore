@@ -1,0 +1,12 @@
+.DS_Store
+/target
+/target-fuzz
+/target-*/
+v8.log
+__pycache__/
+/.ucd*/
+/.cldr*/
+/.icu*/
+/.tzdata*/
+/.allkeys*.txt
+/.FractionalUCA*.txt

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>rockjumper</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/0builddotdev/0build@0.7.16/dist/css/kit.min.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      const htmlElement = document.documentElement;
+      const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
+      const followScheme = () => htmlElement.classList.toggle("dark", darkScheme.matches);
+      followScheme();
+      darkScheme.addEventListener("change", followScheme);
+      htmlElement.classList.add("z-layout-small");
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "@codemirror/autocomplete": "https://esm.sh/*@codemirror/autocomplete@6.20.4",
+          "@codemirror/commands": "https://esm.sh/*@codemirror/commands@6.11.1",
+          "@codemirror/lang-javascript": "https://esm.sh/*@codemirror/lang-javascript@6.2.5",
+          "@codemirror/language": "https://esm.sh/*@codemirror/language@6.13.1",
+          "@codemirror/lint": "https://esm.sh/*@codemirror/lint@6.9.8",
+          "@codemirror/search": "https://esm.sh/*@codemirror/search@6.7.2",
+          "@codemirror/state": "https://esm.sh/*@codemirror/state@6.7.6",
+          "@codemirror/streamparser": "https://esm.sh/*@codemirror/streamparser@6.0.0",
+          "@codemirror/view": "https://esm.sh/*@codemirror/view@6.43.15",
+          "@lezer/common": "https://esm.sh/*@lezer/common@1.5.6",
+          "@lezer/highlight": "https://esm.sh/*@lezer/highlight@1.2.5",
+          "@lezer/javascript": "https://esm.sh/*@lezer/javascript@1.5.6",
+          "@lezer/lr": "https://esm.sh/*@lezer/lr@1.4.12",
+          "@marijn/find-cluster-break": "https://esm.sh/*@marijn/find-cluster-break@1.0.4",
+          "crelt": "https://esm.sh/*crelt@1.0.7",
+          "style-mod": "https://esm.sh/*style-mod@4.1.5",
+          "w3c-keyname": "https://esm.sh/*w3c-keyname@2.2.8"
+        }
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/gh/0builddotdev/0build@0.7.16/dist/js/hwc/core.iife.js" type="module"></script>
+  </head>
+  <body class="bg color" style="--bg: var(--z-bg); --color: var(--z-bg-f)">
+    <div class="loading" id="loading">
+      <span class="z-spinner"><svg width="30" height="30" viewBox="0 0 30 30"><circle fill="none" stroke="currentColor" cx="15" cy="15" r="14" /></svg></span>
+      Loading
+    </div>
+    <div class="page">
+      <header class="masthead">
+        <strong>rockjumper</strong>
+        <span class="muted" id="version"></span>
+        <button class="z-button z-button-ghost z-button-icon" id="theme" type="button" title="Light or dark" aria-label="Switch between light and dark">
+          <z-icon class="to-dark" icon="moon"></z-icon><z-icon class="to-light" icon="sun"></z-icon>
+        </button>
+      </header>
+      <ul class="z-tab" id="views-tab">
+        <li class="z-active"><a href="#shell" data-view="shell">Shell</a></li>
+        <li><a href="#test262" data-view="test262">test262</a></li>
+      </ul>
+
+      <section id="view-shell" class="view">
+        <div class="z-alert z-alert-warning" id="no-jspi" hidden>
+          This browser cannot suspend WebAssembly on a promise, so the debugger cannot stop a program
+          and Stop starts the engine afresh. Chrome, Edge and Firefox can.
+        </div>
+
+        <div class="toolbar">
+          <button class="z-button z-button-primary" id="run" type="button" title="Run (Ctrl+Enter)">Run</button>
+          <button class="z-button z-button-default" id="stop" type="button" disabled>Stop</button>
+          <div class="z-button-group" role="group" aria-label="Debugger">
+            <button class="z-button z-button-default" id="pause" type="button" title="Pause (F8)" disabled>Pause</button>
+            <button class="z-button z-button-default" data-step="step-over" type="button" title="Step over (F10)" disabled>Step over</button>
+            <button class="z-button z-button-default" data-step="step-into" type="button" title="Step into (F11)" disabled>Step into</button>
+            <button class="z-button z-button-default" data-step="step-out" type="button" title="Step out (Shift+F11)" disabled>Step out</button>
+          </div>
+          <span class="option">
+            <label><input class="z-checkbox" type="checkbox" id="debugging" checked /> Debugger</label>
+            <span class="info" data-z-tooltip="title: Stops at breakpoints and debugger statements. Programs run slower with it.; pos: bottom"><z-icon icon="info" label="About Debugger"></z-icon></span>
+          </span>
+          <span class="option">
+            <select class="z-select" id="exceptions" aria-label="Pause on exceptions">
+              <option value="off">Don't pause on exceptions</option>
+              <option value="uncaught" selected>Pause on uncaught exceptions</option>
+              <option value="all">Pause on all exceptions</option>
+            </select>
+            <span class="info" data-z-tooltip="title: When the debugger stops at a thrown exception.; pos: bottom"><z-icon icon="info" label="About pausing on exceptions"></z-icon></span>
+          </span>
+          <span class="option">
+            <label><input class="z-checkbox" type="checkbox" id="profile" checked /> CPU profile</label>
+            <span class="info" data-z-tooltip="title: Shows where the time goes, under Profile.; pos: bottom"><z-icon icon="info" label="About CPU profile"></z-icon></span>
+          </span>
+          <span class="option">
+            <label><input class="z-checkbox" type="checkbox" id="coverage" checked /> Coverage</label>
+            <span class="info" data-z-tooltip="title: Marks lines that ran green and lines that never ran red.; pos: bottom"><z-icon icon="info" label="About Coverage"></z-icon></span>
+          </span>
+        </div>
+
+        <div class="workbench">
+          <div class="z-card pane">
+            <div class="z-card-header pane-header">
+              <div class="pane-title">
+                <span class="z-h6" id="main-name">Main</span>
+                <button class="z-button z-button-text" id="back-to-main" type="button" hidden>Back to Main</button>
+              </div>
+              <div class="pane-actions">
+                <button class="z-button z-button-text" id="reset-main" type="button" title="Put the example back into Main">Reset</button>
+                <span class="option">
+                  <label><input class="z-checkbox" type="checkbox" id="as-module" /> Module</label>
+                  <span class="info" data-z-tooltip="title: Runs Main as an ES module, with import, export and top-level await.; pos: bottom"><z-icon icon="info" label="About Module"></z-icon></span>
+                </span>
+              </div>
+            </div>
+            <div id="editor" class="editor"></div>
+          </div>
+
+          <div class="z-card pane">
+            <div class="z-card-header pane-header">
+              <ul class="z-tab" id="side-tab">
+                <li class="z-active"><a href="#" data-panel="scope">Scope</a></li>
+                <li><a href="#" data-panel="stack">Call stack</a></li>
+                <li><a href="#" data-panel="breakpoints">Breakpoints</a></li>
+                <li><a href="#" data-panel="bytecode">Bytecode</a></li>
+                <li><a href="#" data-panel="profile">Profile</a></li>
+              </ul>
+            </div>
+            <div class="z-card-body panel" data-panel="scope">
+              <p class="muted" id="scope-empty">Not paused.</p>
+              <div id="scope"></div>
+            </div>
+            <div class="z-card-body panel" data-panel="stack" hidden>
+              <p class="muted" id="stack-empty">Not paused.</p>
+              <ul class="z-list z-list-divider" id="stack"></ul>
+            </div>
+            <div class="z-card-body panel" data-panel="breakpoints" hidden>
+              <p class="muted" id="breakpoints-empty">No breakpoints. A click beside a line number sets one.</p>
+              <ul class="z-list z-list-divider" id="breakpoints"></ul>
+            </div>
+            <div class="z-card-body panel" data-panel="bytecode" hidden>
+              <pre class="listing" id="bytecode"></pre>
+            </div>
+            <div class="z-card-body panel" data-panel="profile" hidden>
+              <p class="muted" id="profile-empty">Tick CPU profile and run the program.</p>
+              <div id="profile-report"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="z-card pane console-card">
+          <div class="z-card-header pane-header">
+            <span class="z-h6">Console</span>
+            <button class="z-button z-button-text" id="clear-console" type="button">Clear</button>
+          </div>
+          <div class="console" id="console" aria-live="polite"></div>
+          <div class="z-card-footer prompt">
+            <div class="prompt-line">
+              <span class="prompt-mark" aria-hidden="true">›</span>
+              <textarea id="prompt" rows="1" spellcheck="false" autocomplete="off" title="Enter evaluates, Shift+Enter adds a line" aria-label="Console input"></textarea>
+            </div>
+            <div class="preview muted" id="preview"></div>
+            <ul class="completions" id="completions" hidden></ul>
+          </div>
+        </div>
+
+        <footer class="status" id="shell-status" aria-live="polite">Starting</footer>
+      </section>
+
+      <section id="view-test262" class="view" hidden>
+        <p id="suite-line">test262 is unpacked when this view opens.</p>
+
+        <div class="toolbar">
+          <button class="z-button z-button-primary" id="t262-start" type="button" disabled>Run test262</button>
+          <button class="z-button z-button-default" id="t262-stop" type="button" disabled>Stop</button>
+          <span class="option">
+            <label>Workers <input class="z-input narrow" type="number" id="workers" min="1" /></label>
+            <span class="info" data-z-tooltip="title: Files run at once, at most one per core.; pos: bottom"><z-icon icon="info" label="About Workers"></z-icon></span>
+          </span>
+          <span class="option">
+            <label>Only paths containing <input class="z-input" type="text" id="filter" placeholder="built-ins/Array" /></label>
+            <span class="info" data-z-tooltip="title: Runs only files whose path contains this text.; pos: bottom"><z-icon icon="info" label="About the path filter"></z-icon></span>
+          </span>
+          <button class="z-button z-button-default" id="t262-export" type="button" disabled>Save results</button>
+        </div>
+
+        <div class="t262-run" id="t262-run" hidden>
+          <progress class="z-progress" id="t262-progress" value="0" max="100"></progress>
+          <p id="t262-summary"></p>
+
+          <div class="t262-results">
+            <div>
+              <h3 class="z-h6">Suites</h3>
+              <table class="z-table z-table-divider z-table-small" id="suites-table"></table>
+              <h3 class="z-h6">Features failing most</h3>
+              <table class="z-table z-table-divider z-table-small" id="features-table"></table>
+              <p class="muted" id="features-none" hidden>None.</p>
+            </div>
+            <div>
+              <h3 class="z-h6">Failing tests</h3>
+              <div class="toolbar">
+                <input class="z-input" type="search" id="failing-filter" placeholder="Filter by path or reason" aria-label="Filter by path or reason" />
+              </div>
+              <div class="failing" id="failing"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="engine.js"></script>
+    <script src="suite.js"></script>
+    <script src="test262-runner.js"></script>
+    <script src="worker.js"></script>
+    <script src="app.js"></script>
+    <script src="values.js"></script>
+    <script src="shell.js"></script>
+    <script src="test262.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/gh/0builddotdev/0build@0.7.16/dist/js/uikit.min.js"></script>
+    <script>
+      window.zRuntime = window.zRuntime || {};
+    </script>
+    <script src="https://cdn.jsdelivr.net/gh/0builddotdev/0build@0.7.16/dist/js/runtime.iife.js" type="module"></script>
+    <script src="https://cdn.jsdelivr.net/gh/0builddotdev/0build@0.7.16/dist/js/hwc/icon.iife.js" type="module"></script>
+  </body>
+</html>

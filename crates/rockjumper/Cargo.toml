@@ -1,0 +1,81 @@
+[package]
+name = "rockjumper"
+description = "A JavaScript and WebAssembly engine in Rust, with an interpreter and two compiling tiers"
+version.workspace = true
+edition.workspace = true
+license = "MPL-2.0 AND Unicode-3.0 AND ICU"
+repository.workspace = true
+readme = "../../README.md"
+publish = true
+keywords = ["javascript", "js", "ecmascript", "jit", "wasm"]
+categories = ["compilers", "wasm"]
+
+[features]
+default = ["intl-data"]
+intl-data = [
+    "intl-locale-formats",
+    "intl-locale-names",
+    "intl-word-dictionaries",
+    "intl-han-collation",
+]
+intl-locale-formats = ["dep:rockjumper_intl_data", "rockjumper_intl_data/locale-formats"]
+intl-locale-names = ["dep:rockjumper_intl_data", "rockjumper_intl_data/locale-names"]
+intl-word-dictionaries = ["dep:rockjumper_intl_data", "rockjumper_intl_data/word-dictionaries"]
+intl-han-collation = ["dep:rockjumper_intl_data", "rockjumper_intl_data/han-collation"]
+instr-profile = []
+interp-states = []
+arena-guard = []
+regexp-report = []
+test-util = []
+diagnostics = ["rockjumper_jit/diagnostics"]
+
+[dependencies]
+rockjumper_intl_data = { workspace = true, optional = true }
+rockjumper_jit.workspace = true
+rockjumper_syntax = { workspace = true, features = ["cache"] }
+rustc-hash.workspace = true
+ryu-js.workspace = true
+smallvec = { workspace = true, features = ["union", "const_generics", "const_new"] }
+wincode = { workspace = true, features = ["derive"] }
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+rustc-demangle.workspace = true
+
+[target.'cfg(all(windows, target_arch = "aarch64"))'.dependencies]
+libm.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Kernel",
+    "Win32_System_Performance",
+    "Win32_Security_Cryptography",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+] }
+
+[dev-dependencies]
+rockjumper = { path = ".", default-features = false, features = ["diagnostics"] }
+
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+] }
+
+[lints]
+workspace = true
+
+[[test]]
+name = "sandbox"
+harness = false
+
+[[bench]]
+name = "hostcalls"
+harness = false

@@ -1,0 +1,2 @@
+line-length = 100
+extend-exclude = ["jetstream/JetStream", "zoo/javascript-zoo"]

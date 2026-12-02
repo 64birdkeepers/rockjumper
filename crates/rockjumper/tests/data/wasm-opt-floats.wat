@@ -1,0 +1,37 @@
+;; Float arguments in registers the allocation also gives out, crosswise and rotated passes, eight
+;; parameters and pressure.
+(module
+  (func $sub (param f64 f64) (result f64) (f64.sub (local.get 0) (local.get 1)))
+  (func $mix (param f64 f64 f64 f64) (result f64)
+    (f64.add (f64.add (local.get 0) (f64.mul (local.get 1) (f64.const 10)))
+             (f64.add (f64.mul (local.get 2) (f64.const 100)) (f64.mul (local.get 3) (f64.const 1000)))))
+  (func (export "swap") (param f64 f64) (result f64) (call $sub (local.get 1) (local.get 0)))
+  (func (export "rotate") (param f64 f64 f64 f64) (result f64)
+    (call $mix (local.get 3) (local.get 0) (local.get 1) (local.get 2)))
+  (func (export "weigh") (param f64 f64 f64 f64 f64 f64 f64 f64) (result f64)
+    (local $t f64)
+    (local.set $t (f64.mul (local.get 0) (f64.const 3)))
+    (f64.add (local.get $t)
+      (f64.add (f64.add (f64.mul (local.get 1) (f64.const 2)) (f64.mul (local.get 2) (f64.const 4)))
+        (f64.add (f64.add (f64.mul (local.get 3) (f64.const 8)) (f64.mul (local.get 4) (f64.const 16)))
+          (f64.add (f64.add (f64.mul (local.get 5) (f64.const 32)) (f64.mul (local.get 6) (f64.const 64)))
+                   (f64.mul (local.get 7) (f64.const 128)))))))
+  ;; Eighteen floats live while four more are made, so the four take the float argument registers
+  ;; too.
+  (func (export "crowd") (param f64) (result f64) (local f64 f64 f64 f64 f64 f64 f64 f64 f64 f64 f64 f64 f64 f64 f64 f64 f64 f64 f64 f64 f64 f64)
+    (local.set 1 (f64.add (f64.mul (local.get 0) (f64.const 1.5)) (f64.const 1)))(local.set 2 (f64.add (f64.mul (local.get 0) (f64.const 2.5)) (f64.const 4)))(local.set 3 (f64.add (f64.mul (local.get 0) (f64.const 3.5)) (f64.const 7)))(local.set 4 (f64.add (f64.mul (local.get 0) (f64.const 4.5)) (f64.const 10)))(local.set 5 (f64.add (f64.mul (local.get 0) (f64.const 5.5)) (f64.const 13)))(local.set 6 (f64.add (f64.mul (local.get 0) (f64.const 6.5)) (f64.const 16)))(local.set 7 (f64.add (f64.mul (local.get 0) (f64.const 7.5)) (f64.const 19)))(local.set 8 (f64.add (f64.mul (local.get 0) (f64.const 8.5)) (f64.const 22)))(local.set 9 (f64.add (f64.mul (local.get 0) (f64.const 9.5)) (f64.const 25)))(local.set 10 (f64.add (f64.mul (local.get 0) (f64.const 10.5)) (f64.const 28)))(local.set 11 (f64.add (f64.mul (local.get 0) (f64.const 11.5)) (f64.const 31)))(local.set 12 (f64.add (f64.mul (local.get 0) (f64.const 12.5)) (f64.const 34)))(local.set 13 (f64.add (f64.mul (local.get 0) (f64.const 13.5)) (f64.const 37)))(local.set 14 (f64.add (f64.mul (local.get 0) (f64.const 14.5)) (f64.const 40)))(local.set 15 (f64.add (f64.mul (local.get 0) (f64.const 15.5)) (f64.const 43)))(local.set 16 (f64.add (f64.mul (local.get 0) (f64.const 16.5)) (f64.const 46)))(local.set 17 (f64.add (f64.mul (local.get 0) (f64.const 17.5)) (f64.const 49)))(local.set 18 (f64.add (f64.mul (local.get 0) (f64.const 18.5)) (f64.const 52))) (local.set 19 (f64.sub (f64.mul (local.get 1) (local.get 18)) (local.get 1)))(local.set 20 (f64.sub (f64.mul (local.get 2) (local.get 17)) (local.get 6)))(local.set 21 (f64.sub (f64.mul (local.get 3) (local.get 16)) (local.get 11)))(local.set 22 (f64.sub (f64.mul (local.get 4) (local.get 15)) (local.get 16)))
+    (local.set 1 (f64.add (f64.add (f64.add (f64.add (f64.add (f64.add (f64.add (f64.add (f64.add (f64.add (f64.add (f64.add (f64.add (f64.add (f64.add (f64.add (f64.add (local.get 1) (local.get 2)) (local.get 3)) (local.get 4)) (local.get 5)) (local.get 6)) (local.get 7)) (local.get 8)) (local.get 9)) (local.get 10)) (local.get 11)) (local.get 12)) (local.get 13)) (local.get 14)) (local.get 15)) (local.get 16)) (local.get 17)) (local.get 18)))
+    (f64.add (local.get 1) (call $mix (local.get 22) (local.get 21) (local.get 20) (local.get 19))))
+  (func (export "pressure") (param $n i32) (param $x f64) (result f64)
+    (local $i i32) (local $a f64) (local $b f64) (local $c f64) (local $d f64) (local $e f64) (local $f f64)
+    (local.set $a (local.get $x)) (local.set $b (f64.add (local.get $x) (f64.const 1)))
+    (local.set $c (f64.add (local.get $x) (f64.const 2))) (local.set $d (f64.add (local.get $x) (f64.const 3)))
+    (local.set $e (f64.add (local.get $x) (f64.const 4))) (local.set $f (f64.add (local.get $x) (f64.const 5)))
+    (block $done (loop $again
+      (br_if $done (i32.ge_u (local.get $i) (local.get $n)))
+      (local.set $a (f64.add (local.get $a) (call $sub (local.get $f) (local.get $e))))
+      (local.set $b (f64.add (local.get $b) (call $mix (local.get $d) (local.get $c) (local.get $b) (local.get $a))))
+      (local.set $c (f64.mul (local.get $c) (f64.const 0.5)))
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))
+      (br $again)))
+    (f64.add (f64.add (local.get $a) (local.get $b)) (f64.add (f64.add (local.get $c) (local.get $d)) (f64.add (local.get $e) (local.get $f))))))

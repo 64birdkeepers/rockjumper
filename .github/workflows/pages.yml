@@ -1,0 +1,39 @@
+name: Pages
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  wasm:
+    uses: ./.github/workflows/wasm.yml
+
+  rustdoc:
+    uses: ./.github/workflows/rustdoc.yml
+
+  deploy:
+    needs: [wasm, rustdoc]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: wasm
+          path: site
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: rustdoc
+          path: site/doc
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,24 @@
+name: Rustdoc
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Toolchain
+        run: rustup toolchain install
+
+      - name: Rustdoc
+        run: cargo doc --workspace --no-deps --exclude embed --exclude wasm
+        env:
+          RUSTDOCFLAGS: -Z unstable-options --enable-index-page --html-no-source
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rustdoc
+          path: target/doc

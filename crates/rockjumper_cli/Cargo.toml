@@ -1,0 +1,51 @@
+[package]
+name = "rockjumper_cli"
+description = "A shell for the rockjumper JavaScript engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+keywords = ["javascript", "js", "shell", "repl", "cli"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "rockjumper"
+path = "src/main.rs"
+doc = false
+
+[features]
+default = ["intl-data"]
+intl-data = ["rockjumper/intl-data"]
+intl-locale-formats = ["rockjumper/intl-locale-formats"]
+intl-locale-names = ["rockjumper/intl-locale-names"]
+intl-word-dictionaries = ["rockjumper/intl-word-dictionaries"]
+intl-han-collation = ["rockjumper/intl-han-collation"]
+instr-profile = ["rockjumper/instr-profile"]
+alloc-profile = []
+fuzzilli = ["dep:cc"]
+
+[dependencies]
+rockjumper = { workspace = true, features = ["diagnostics"] }
+rockjumper_syntax.workspace = true
+libmimalloc-sys = { workspace = true, features = ["extended"] }
+rustc-demangle.workspace = true
+
+[build-dependencies]
+cc = { workspace = true, optional = true }
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Kernel",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+] }
+
+[lints]
+workspace = true

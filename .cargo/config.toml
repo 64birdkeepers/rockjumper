@@ -1,0 +1,26 @@
+[alias]
+xtask = "run --quiet --package xtask --"
+
+[target.'cfg(all())']
+rustflags = ["-Z", "mir-move-elimination"]
+
+[target.'cfg(not(target_family = "wasm"))']
+rustflags = ["-Z", "unstable-options", "-C", "force-frame-pointers=non-leaf"]
+
+[target.'cfg(all(target_arch = "aarch64", target_vendor = "apple"))']
+rustflags = ["-C", "target-cpu=apple-m1"]
+
+[target.'cfg(target_arch = "x86_64")']
+rustflags = ["-C", "target-cpu=x86-64-v2"]
+
+[target.'cfg(all(target_arch = "x86_64", target_vendor = "apple"))']
+rustflags = ["-C", "target-feature=+bmi1,+bmi2,+lzcnt,+movbe"]
+
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+tail-call"]
+
+[target.wasm32-wasip1]
+rustflags = ["-C", "target-feature=+tail-call", "-C", "link-arg=-zstack-size=25165824"]
